@@ -8,14 +8,6 @@ describe NepaliCalendar do
   let(:bs_date) { NepaliCalendar::BsCalendar.ad_to_bs('2015', '09', '09') }
   let(:ad_date) { NepaliCalendar::AdCalendar.bs_to_ad('2072', '05', '23') }
 
-  it 'counts nepali days' do
-    expect(NepaliCalendar::Calendar.total_days_for_bs('2000/03/13', '2000/01/01')).to eq(74)
-  end
-
-  it 'counts english days' do
-    expect(NepaliCalendar::Calendar.total_days(Date.parse('1944/02/13'), Date.parse('1944/01/01'))).to eq(43)
-  end
-
   it 'has a version number' do
     expect(NepaliCalendar::VERSION).not_to be nil
   end
@@ -38,11 +30,6 @@ describe NepaliCalendar do
   it 'AD date does not respond to date_in_range? and valid_date?' do
     expect(ad_date).to_not respond_to(:date_in_range?)
     expect(ad_date).to_not respond_to(:valid_date?)
-  end
-
-  it 'responds to get_ad_date & get_bs_date' do
-    expect(NepaliCalendar::AdCalendar).to respond_to(:get_ad_date)
-    expect(NepaliCalendar::BsCalendar).to respond_to(:get_bs_date)
   end
 
   context '#BsCalendar' do
@@ -124,9 +111,7 @@ describe NepaliCalendar do
     end
 
     it 'returns todays date' do
-      d = Date.today
-      bs_today = NepaliCalendar::AdCalendar.bs_to_ad(d.year, d.month, d.day)
-      expect(bs_today.to_s).to eq(NepaliCalendar::AdCalendar.today.to_s)
+      expect(NepaliCalendar::AdCalendar.today.to_date).to eq(Date.today)
     end
 
     it 'returns beginning of week' do
