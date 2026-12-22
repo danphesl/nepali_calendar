@@ -22,55 +22,49 @@ And then execute:
 
 ## Usage
 
-##### Rails 6.1.0+
-Initialize Calendar Object in controller with:
+#### AD to BS
+```ruby
+date = NepaliCalendar::BsCalendar.ad_to_bs(2026, 12, 23)
+date.to_s         # => "Budhbar, 8 Poush, 2083"
+date.year         # => 2083
+date.month        # => 9
+date.day          # => 8
+date.end_of_month # => Bihibar, 30 Poush, 2083
+date.to_date      # => the same day as a Ruby Date
+```
+It returns `nil` for a date outside BS 2000 to 2090.
 
-#### Calendar
+#### BS to AD
 ```ruby
-@cal = NepaliCalendar::Calendar.new
+NepaliCalendar::AdCalendar.bs_to_ad(2083, 9, 8).to_date # => Wed, 23 Dec 2026
 ```
+A date that does not exist raises `NepaliCalendar::Calendar::InvalidBSDateException`.
 
-#### BSCalendar
-To convert date from AD to BS, copy the following code in the view file:
+To build a BS date from its parts:
 ```ruby
-<%= @cal.ad_to_bs('2015', '09', '10') %>
-```
-To create new BS date object:
-```ruby
-NepaliCalendar::BsCalendar.new(nil, { year: , month: , day:  })
-```
-
-#### ADCalendar
-To convert date from BS to AD, copy the following code:
-```ruby
-<%= @cal.bs_to_ad('2072', '05', '24') %>
-```
-To create new AD date object:
-```ruby
-NepaliCalendar::AdCalendar.new(nil, { year: , month: , day:  })
+NepaliCalendar::BsCalendar.new(nil, { year: 2083, month: 9, day: 8 })
 ```
 
-#### FiscalYear
-To get beginning date of the Nepali Fiscal year
+#### Fiscal year
 ```ruby
-NepaliCalendar::FiscalYear.new(@start_year, @end_year).beginning_of_year
+year = NepaliCalendar::FiscalYear.current_fiscal_year
+year.to_s              # => "8384"
+year.beginning_of_year # => 1 Shrawan, in BS
+year.end_of_year       # => the last day of Ashad, in BS
+
+NepaliCalendar::FiscalYear.fiscal_year_for_bs_date(2083, 9, 8)
+NepaliCalendar::FiscalYear.fiscal_year_in_bs_for_ad_date(Date.new(2026, 12, 23))
 ```
-To get end date of the Nepali Fiscal year
-```ruby
-NepaliCalendar::FiscalYear.new(@start_year, @end_year).end_of_year
+
+#### A month in a view
+```erb
+<%= bs_calendar do |date| %>
+  <%= date.day %>
+<% end %>
 ```
-To get Nepali Fiscal year from BS date
-```ruby
-NepaliCalendar::FiscalYear.fiscal_year_for_bs_date(date_in_bs)
-```
-To get Nepali Fiscal year from AD date object
-```ruby
-NepaliCalendar::FiscalYear.fiscal_year_in_bs_for_ad_date(date_in_ad)
-```
-To get current Nepali Fiscal year
-```ruby
-NepaliCalendar::FiscalYear.current_fiscal_year
-```
+
+## Updating the calendar
+Month lengths are in `lib/nepali_calendar/month_lengths.rb`. No formula gives them: the Nepal Panchanga Nirnayak Samiti publishes each year's calendar before the year starts. When a new one is out, check that year's row against it and add its month starts to `spec/month_lengths_spec.rb`.
 
 ## Contributing
 1. Fork it ( https://github.com/Daanphe/nepali_calendar.git )

@@ -2,16 +2,16 @@
 
 module NepaliCalendar
   module ViewHelpers
-    def bs_calendar(options = {}, &block)
-      raise 'Please pass a block to bs calendar' unless block_given?
+    # A month of BS dates, a week to a row, yielding each day. params[:start_date] picks the month, e.g. "2079-1-1".
+    def bs_calendar(_options = {}, &block)
+      raise ArgumentError, 'Please pass a block to bs calendar' unless block
 
-      NepaliCalendar::BsCalendar.new(self, options).render(&block)
-    end
+      date = params[:start_date].present? ? BsCalendar.new(nil, %i[year month day].zip(params[:start_date].split('-')).to_h) : BsCalendar.today
+      first = date.beginning_of_month.beginning_of_week
+      last = date.end_of_month.end_of_week
+      days = (first.to_date..last.to_date).map { |day| BsCalendar.from_date(day) }
 
-    def travel(day, date)
-      option = { year: date.year, month: date.month, day: date.day, wday: date.wday }
-      date = NepaliCalendar::BsCalendar.travel(day, option)
-      "#{date.year}-#{date.month}-#{date.day}"
+      render 'nepali_calendar/bs_calendar', month: date, days: days, block: block
     end
   end
 end
